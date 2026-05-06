@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f8f3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Trace Today">
+  <title>Trace Today</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="focusMode" class="focus-mode hidden" aria-live="polite">
+    <div class="focus-mode-inner">
+      <p class="kicker">Focus Mode</p>
+      <h1 id="focusModeTitle">专注中</h1>
+      <div id="focusModeClock" class="focus-mode-clock">00:00</div>
+      <p id="focusModePlan" class="focus-mode-plan">计划 25 分钟</p>
+      <div class="focus-mode-actions">
+        <button id="ambientToggle" class="secondary-button" type="button">开启音乐</button>
+        <button id="focusModeEnd" class="primary-button" type="button">结束专注</button>
+        <button id="focusModeExit" class="secondary-button" type="button">回到任务</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="kicker">Trace Today</p>
+        <h1>今天，只推进眼前这一段。</h1>
+      </div>
+      <div class="header-actions">
+        <div class="view-switch" aria-label="视图切换">
+          <button id="growthViewButton" class="view-button is-active" type="button">Growth</button>
+          <button id="todayViewButton" class="view-button" type="button">Today</button>
+        </div>
+        <div class="date-pill" id="todayLabel"></div>
+      </div>
+    </header>
+
+    <section class="stats-strip" aria-label="今日状态">
+      <div>
+        <span id="completedCount">0</span>
+        <p>完成</p>
+      </div>
+      <div>
+        <span id="focusMinutesTotal">0</span>
+        <p>专注分钟</p>
+      </div>
+      <div>
+        <span id="averageMood">-</span>
+        <p>平均状态</p>
+      </div>
+      <div>
+        <span id="subtaskProgress">0/0</span>
+        <p>子任务</p>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section id="growthView" class="view-panel growth-home" aria-label="今日回看">
+        <div class="growth-hero">
+          <div>
+            <p class="kicker">Growth</p>
+            <h2>今天留下了什么</h2>
+          </div>
+          <button id="goTodayFromGrowth" class="primary-button" type="button">进入 Today</button>
+        </div>
+
+        <div class="growth-summary" id="growthSummary">
+          今天还没有留下痕迹。
+        </div>
+
+        <div class="growth-main-grid">
+          <section class="review-block">
+            <div class="section-head small">
+              <div>
+                <p class="kicker">Focus</p>
+                <h2>今日专注</h2>
+              </div>
+            </div>
+            <div class="focus-rings">
+              <div class="focus-ring-card">
+                <div id="focusMinutesRing" class="progress-ring" style="--progress: 0;">
+                  <span id="focusRingMinutes">0</span>
+                </div>
+                <p>分钟</p>
+              </div>
+              <div class="focus-ring-card">
+                <div id="focusSegmentsRing" class="progress-ring small-ring" style="--progress: 0;">
+                  <span id="focusRingSegments">0</span>
+                </div>
+                <p>段数</p>
+              </div>
+            </div>
+            <div id="focusOverviewList" class="focus-overview-list">
+              <div><span>当前对象</span><strong>无</strong></div>
+              <div><span>计划时长</span><strong>-</strong></div>
+              <div><span>今日目标</span><strong>90 分钟</strong></div>
+            </div>
+          </section>
+
+          <section class="review-block">
+            <div class="section-head small">
+              <div>
+                <p class="kicker">Completion</p>
+                <h2>完成痕迹</h2>
+              </div>
+            </div>
+            <div id="growthTraceList" class="trace-list">
+              <p class="empty-trace">完成任务后会留在这里。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="todayView" class="view-panel today-view hidden" aria-label="今日任务">
+        <section class="active-focus-card" id="activeFocusCard">
+          <p class="kicker">Focus</p>
+          <h2>当前没有专注</h2>
+          <p>开始任务或子任务后，这里会显示计时。</p>
+        </section>
+
+        <section class="today-column">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Today</p>
+            <h2>行动列表</h2>
+          </div>
+          <button id="seedDemo" class="text-button" type="button">示例</button>
+        </div>
+
+        <form id="taskForm" class="quick-entry">
+          <span class="quick-plus">+</span>
+          <input id="taskInput" name="task" type="text" maxlength="60" placeholder="New To-Do" required>
+          <button class="text-button" type="submit">添加</button>
+        </form>
+
+        <ul id="taskList" class="task-list" aria-live="polite"></ul>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="focusDialog" class="app-dialog">
+    <form id="focusForm" method="dialog" class="dialog-card">
+      <p class="kicker">Start Focus</p>
+      <h3 id="focusTaskTitle">开始一段专注</h3>
+      <p id="focusTargetHint" class="dialog-copy">为当前条目设定一个轻量时长。</p>
+      <label class="field">
+        <span>计划分钟</span>
+        <input id="focusMinutes" type="number" min="5" max="180" step="5" value="25" required>
+      </label>
+      <div class="dialog-actions">
+        <button id="cancelFocus" class="secondary-button" type="button">取消</button>
+        <button class="primary-button" type="submit">开始</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="focusReviewDialog" class="app-dialog">
+    <form id="focusReviewForm" method="dialog" class="dialog-card">
+      <p class="kicker">Close Focus</p>
+      <h3 id="focusReviewTitle">这段专注怎么样</h3>
+      <p id="focusReviewDuration" class="dialog-copy">0 分钟</p>
+      <fieldset class="mood-group">
+        <legend>评价</legend>
+        <label><input type="radio" name="focusMood" value="好" checked><span>好</span></label>
+        <label><input type="radio" name="focusMood" value="中"><span>中</span></label>
+        <label><input type="radio" name="focusMood" value="坏"><span>坏</span></label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button id="cancelFocusReview" class="secondary-button" type="button">取消</button>
+        <button class="primary-button" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reflectionDialog" class="app-dialog">
+    <form id="reflectionForm" method="dialog" class="dialog-card">
+      <p class="kicker">Complete</p>
+      <h3 id="dialogTaskTitle">给这次完成一个结算</h3>
+      <fieldset class="mood-group">
+        <legend>完成状态</legend>
+        <label><input type="radio" name="mood" value="好" checked><span>好</span></label>
+        <label><input type="radio" name="mood" value="中"><span>中</span></label>
+        <label><input type="radio" name="mood" value="坏"><span>坏</span></label>
+      </fieldset>
+      <label class="detail-toggle">
+        <input id="detailToggle" type="checkbox">
+        <span>写一句记录</span>
+      </label>
+      <label id="detailField" class="field hidden">
+        <span>记录</span>
+        <textarea id="detailInput" maxlength="140" rows="4" placeholder="发生了什么，简单留一句。"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button id="cancelReflection" class="secondary-button" type="button">取消</button>
+        <button class="primary-button" type="submit">完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.tracetoday.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.tracetoday.app"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0"
+    }
+}
+
+tasks.register("syncWebAssets", Copy) {
+    from(rootDir) {
+        include "index.html"
+        include "styles.css"
+        include "script.js"
+        include "manifest.json"
+        include "service-worker.js"
+        include "icons/**"
+    }
+    into "$projectDir/src/main/assets/www"
+}
+
+preBuild.dependsOn syncWebAssets

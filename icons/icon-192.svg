@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="Trace Today icon">
+  <rect width="192" height="192" rx="44" fill="#f6f8f3"/>
+  <rect x="28" y="28" width="136" height="136" rx="32" fill="#ffffff" stroke="#dbe6da" stroke-width="4"/>
+  <path d="M61 99.5L84.5 123L133 70" fill="none" stroke="#4d8061" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="142" cy="140" r="12" fill="#3f6e8f"/>
+</svg>
